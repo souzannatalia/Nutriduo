@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="NutriDuo"/>
+<title>NutriDuo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Nunito',sans-serif;background:#f0f4f0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;}
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-mid:#5DCAA5;
+  --coral:#D85A30;--coral-light:#FAECE7;--coral-dark:#993C1D;
+  --purple:#7F77DD;--purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --gray:#888780;--gray-light:#F1EFE8;
+  --white:#ffffff;--bg:#f7f8f6;--card:#ffffff;
+  --text:#1a1a1a;--text2:#6b7280;--text3:#9ca3af;
+  --border:rgba(0,0,0,0.08);--radius:16px;--radius-sm:10px;--radius-lg:22px;
+}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;}
+.screen{display:none;flex-direction:column;min-height:100vh;padding-bottom:80px;}
+.screen.active{display:flex;}
+
+/* STATUS BAR */
+.status-bar{padding:12px 20px 4px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text2);background:var(--bg);}
+
+/* HEADER */
+.header{padding:6px 20px 14px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.header-title{font-size:22px;font-weight:900;color:var(--text);}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;cursor:pointer;flex-shrink:0;}
+.av-green{background:var(--green-light);color:var(--green-dark);}
+.av-coral{background:var(--coral-light);color:var(--coral-dark);}
+.av-purple{background:var(--purple-light);color:var(--purple-dark);}
+
+/* TABS */
+.tab-bar{display:flex;background:#e8ede8;border-radius:14px;margin:0 16px 14px;padding:4px;gap:3px;}
+.tab-btn{flex:1;padding:8px 4px;border:none;background:transparent;border-radius:10px;font-size:12px;font-weight:800;color:var(--text2);cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;}
+.tab-btn.active{background:var(--white);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+/* SCROLL */
+.scroll-area{flex:1;overflow-y:auto;padding:0 16px 20px;scrollbar-width:none;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius-lg);border:0.5px solid var(--border);overflow:hidden;margin-bottom:12px;}
+.card-body{padding:14px;}
+
+/* STREAK */
+.streak-card{background:linear-gradient(135deg,#1D9E75,#5DCAA5);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;color:white;}
+.streak-num{font-size:40px;font-weight:900;line-height:1;}
+.streak-label{font-size:13px;font-weight:700;opacity:.85;}
+
+/* MACROS */
+.macros-bar{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:14px;border:0.5px solid var(--border);}
+.macros-title{font-size:11px;font-weight:800;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.macro-row{display:flex;gap:8px;}
+.macro-pill{flex:1;border-radius:10px;padding:8px 10px;text-align:center;}
+.macro-pill .val{font-size:17px;font-weight:900;}
+.macro-pill .lbl{font-size:10px;font-weight:700;margin-top:1px;opacity:.75;}
+.mp-green{background:var(--green-light);color:var(--green-dark);}
+.mp-amber{background:var(--amber-light);color:var(--amber);}
+.mp-coral{background:var(--coral-light);color:var(--coral-dark);}
+
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:800;color:var(--text2);letter-spacing:.6px;margin-bottom:10px;text-transform:uppercase;}
+
+/* MEAL CARD */
+.meal-img{width:100%;height:150px;object-fit:cover;background:#f0f4f0;display:flex;align-items:center;justify-content:center;font-size:56px;}
+.meal-name{font-size:15px;font-weight:800;color:var(--text);}
+.meal-time{font-size:12px;color:var(--text2);font-weight:600;}
+.meal-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.meal-macros{display:flex;gap:6px;flex-wrap:wrap;}
+.macro-tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;}
+.mt-p{background:var(--green-light);color:var(--green-dark);}
+.mt-c{background:var(--amber-light);color:var(--amber);}
+.mt-f{background:var(--coral-light);color:var(--coral-dark);}
+
+/* AI BUBBLE */
+.ai-bubble{background:var(--purple-light);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;color:var(--purple-dark);font-weight:600;line-height:1.45;}
+
+/* FEED */
+.feed-header{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;}
+.feed-user{font-size:13px;font-weight:800;color:var(--text);}
+.feed-time-label{font-size:11px;color:var(--text2);}
+.feed-footer{padding:10px 14px 14px;}
+.reactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.react-btn{border:0.5px solid var(--border);background:#f7f8f6;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;}
+.react-btn:hover,.react-btn.liked{background:var(--coral-light);color:var(--coral-dark);border-color:var(--coral);}
+
+/* DUEL */
+.duel-card{background:linear-gradient(135deg,#0F6E56,#1D9E75);border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;color:white;}
+.duel-players{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.duel-player{text-align:center;}
+.duel-av{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;margin:0 auto 6px;}
+.duel-name{font-size:12px;font-weight:700;}
+.duel-pts{font-size:26px;font-weight:900;}
+.duel-bar-bg{background:rgba(255,255,255,.2);border-radius:10px;height:8px;margin-top:14px;overflow:hidden;}
+.duel-bar-fill{height:100%;background:white;border-radius:10px;transition:width 1s;}
+
+/* CHALLENGE */
+.challenge-card{border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;background:var(--card);}
+.ch-icon{font-size:26px;flex-shrink:0;margin-top:2px;}
+.ch-title{font-size:14px;font-weight:800;color:var(--text);}
+.ch-sub{font-size:12px;color:var(--text2);font-weight:600;margin-top:2px;}
+.ch-progress{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.ch-bar{flex:1;height:6px;background:#e8ede8;border-radius:10px;overflow:hidden;}
+.ch-fill{height:100%;background:var(--green);border-radius:10px;}
+.ch-pct{font-size:11px;font-weight:800;color:var(--green);min-width:30px;}
+
+/* FORM */
+.form-content{padding:0 16px 20px;}
+.input-group{margin-bottom:14px;}
+.input-label{font-size:11px;font-weight:800;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;display:block;}
+.app-input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:12px;font-size:15px;font-weight:600;background:var(--card);color:var(--text);outline:none;font-family:'Nunito',sans-serif;transition:border .2s;}
+.app-input:focus{border-color:var(--green);}
+.macro-inputs{display:flex;gap:8px;}
+.macro-input-box{flex:1;}
+.photo-area{width:100%;height:130px;background:#f0f4f0;border:2px dashed #c0ccc0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text2);margin-bottom:14px;transition:all .2s;}
+.photo-area:hover{border-color:var(--green);color:var(--green-dark);}
+.photo-area img{width:100%;height:100%;object-fit:cover;border-radius:12px;}
+
+/* FREQUENT */
+.frequent-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.freq-card{border:0.5px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;transition:all .15s;background:var(--card);}
+.freq-card:hover,.freq-card:active{border-color:var(--green);background:var(--green-light);}
+.freq-icon{font-size:26px;margin-bottom:5px;}
+.freq-name{font-size:13px;font-weight:800;color:var(--text);}
+.freq-macros-small{font-size:11px;color:var(--text2);margin-top:3px;font-weight:600;}
+
+/* BUTTONS */
+.big-btn{width:100%;padding:15px;background:var(--green);color:white;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;margin-bottom:10px;}
+.big-btn:hover{background:var(--green-dark);}
+.big-btn:active{transform:scale(.98);}
+.big-btn.outline{background:transparent;border:2px solid var(--green);color:var(--green);}
+.big-btn.gray{background:#e8ede8;color:var(--text2);}
+
+/* BADGE */
+.achievement-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.badge{background:#f0f4f0;border-radius:12px;padding:7px 10px;font-size:11px;font-weight:800;color:var(--text2);display:flex;align-items:center;gap:5px;border:0.5px solid var(--border);}
+.badge.earned{background:var(--green-light);color:var(--green-dark);border-color:var(--green-mid);}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:0.5px solid var(--border);display:flex;padding:10px 10px 24px;gap:4px;z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:none;background:transparent;border-radius:12px;cursor:pointer;font-size:10px;font-weight:700;color:var(--text2);transition:all .2s;font-family:'Nunito',sans-serif;}
+.nav-btn.active{color:var(--green);background:var(--green-light);}
+.nav-icon{font-size:20px;line-height:1;}
+.nav-btn.add-btn{background:var(--green);color:white;font-size:9px;flex:0 0 58px;border-radius:16px;}
+
+/* LOGIN */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;}
+.login-logo{font-size:64px;margin-bottom:16px;}
+.login-title{font-size:32px;font-weight:900;color:var(--text);margin-bottom:8px;}
+.login-sub{font-size:15px;color:var(--text2);font-weight:600;line-height:1.5;margin-bottom:40px;}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;background:var(--white);border:1.5px solid var(--border);border-radius:14px;font-size:16px;font-weight:800;color:var(--text);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;margin-bottom:12px;}
+.google-btn:hover{border-color:var(--green);background:var(--green-light);}
+
+/* PROFILE */
+.profile-section{background:var(--card);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;border:0.5px solid var(--border);}
+.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.profile-name{font-size:19px;font-weight:900;color:var(--text);}
+.profile-sub{font-size:13px;color:var(--text2);font-weight:600;}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px;}
+.mini-stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center;}
+.mini-stat .val{font-size:19px;font-weight:900;color:var(--text);}
+.mini-stat .lbl{font-size:10px;color:var(--text2);font-weight:700;margin-top:2px;}
+.goal-chip{display:inline-flex;align-items:center;gap:6px;background:var(--green-light);color:var(--green-dark);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;margin-top:6px;}
+.ai-goal-card{background:linear-gradient(135deg,#EEEDFE,#E1F5EE);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;}
+.ai-goal-title{font-size:12px;font-weight:800;color:var(--purple-dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+.ai-goal-text{font-size:13px;color:#534AB7;font-weight:600;line-height:1.5;}
+.search-box{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:14px;border:0.5px solid var(--border);}
+.search-row{display:flex;gap:8px;margin-top:8px;}
+.search-row .app-input{flex:1;}
+.search-btn{padding:13px 14px;background:var(--green);color:white;border:none;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;white-space:nowrap;}
+.pair-found{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--green-light);border-radius:12px;margin-top:10px;}
+.pair-found-name{font-size:14px;font-weight:800;color:var(--green-dark);}
+.pair-found-sub{font-size:11px;color:var(--green-mid);font-weight:600;}
+
+/* ONBOARD */
+.onboard-inner{padding:24px;display:flex;flex-direction:column;min-height:100vh;}
+.ob-hero{font-size:52px;text-align:center;margin:24px 0 10px;}
+.ob-title{font-size:25px;font-weight:900;color:var(--text);text-align:center;margin-bottom:6px;line-height:1.2;}
+.ob-sub{font-size:14px;color:var(--text2);text-align:center;font-weight:600;margin-bottom:28px;line-height:1.5;}
+.step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#c8d4c8;transition:all .3s;}
+.dot.active{background:var(--green);width:22px;border-radius:4px;}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.tag-opt{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s;background:var(--card);}
+.tag-opt.sel{border-color:var(--green);background:var(--green-light);color:var(--green-dark);}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:12px;}
+.loading-spinner{width:40px;height:40px;border:4px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.comment-area{border-top:0.5px solid var(--border);padding:10px 14px;display:flex;gap:8px;}
+.comment-input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:20px;font-size:13px;font-weight:600;background:var(--bg);color:var(--text);outline:none;font-family:'Nunito',sans-serif;}
+.comment-send{padding:8px 14px;background:var(--green);color:white;border:none;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.comment-item{padding:6px 14px;font-size:13px;color:var(--text);font-weight:600;line-height:1.4;}
+.comment-author{font-weight:800;color:var(--green-dark);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loading">
+    <div class="loading-spinner"></div>
+    <div style="font-size:14px;font-weight:700;color:var(--text2);">Carregando NutriDuo...</div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div class="screen active" id="screen-login" style="padding-bottom:0;">
+    <div class="login-screen">
+      <div class="login-logo">🥑</div>
+      <div class="login-title">NutriDuo</div>
+      <div class="login-sub">Seu diário alimentar compartilhado.<br>Sem julgamentos, só progresso.</div>
+      <button class="google-btn" onclick="loginGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Entrar com Google
+      </button>
+      <div style="font-size:12px;color:var(--text2);font-weight:600;margin-top:8px;">Seus dados ficam salvos na nuvem 🔒</div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="screen" id="screen-onboard" style="padding-bottom:0;">
+    <div class="onboard-inner">
+      <div class="step-dots">
+        <div class="dot active" id="d1"></div>
+        <div class="dot" id="d2"></div>
+        <div class="dot" id="d3"></div>
+      </div>
+      <div id="ob-step1">
+        <div class="ob-hero">👋</div>
+        <div class="ob-title">Vamos te conhecer!</div>
+        <div class="ob-sub">Essas infos ajudam a IA a definir metas realistas pra você.</div>
+        <div class="input-group"><label class="input-label">Seu apelido</label><input class="app-input" id="ob-name" placeholder="Como você quer ser chamada?"/></div>
+        <div class="macro-inputs">
+          <div class="macro-input-box"><label class="input-label">Idade</label><input class="app-input" id="ob-age" type="number" placeholder="24"/></div>
+          <div class="macro-input-box"><label class="input-label">Peso (kg)</label><input class="app-input" id="ob-peso" type="number" placeholder="62"/></div>
+          <div class="macro-input-box"><label class="input-label">Altura (cm)</label><input class="app-input" id="ob-altura" type="number" placeholder="165"/></div>
+        </div>
+      </div>
+      <div id="ob-step2" style="display:none;">
+        <div class="ob-hero">🎯</div>
+        <div class="ob-title">Qual seu objetivo?</div>
+        <div class="ob-sub">Pode marcar mais de um. Sem pressão!</div>
+        <div class="input-group">
+          <div class="tag-row" id="ob-goals">
+            <span class="tag-opt" onclick="selTag(this)">Comer melhor</span>
+            <span class="tag-opt" onclick="selTag(this)">Mais proteína</span>
+            <span class="tag-opt" onclick="selTag(this)">Menos junk food</span>
+            <span class="tag-opt" onclick="selTag(this)">Consistência</span>
+            <span class="tag-opt" onclick="selTag(this)">Mais energia</span>
+            <span class="tag-opt" onclick="selTag(this)">Perder gordura</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Nível de atividade</label>
+          <div class="tag-row" id="ob-activity">
+            <span class="tag-opt" onclick="selTagSingle(this,'ob-activity')">Sedentária</span>
+            <span class="tag-opt" onclick="selTagSingle(this,'ob-activity')">Leve</span>
+            <span class="tag-opt" onclick="selTagSingle(this,'ob-activity')">Moderada</span>
+            <span class="tag-opt" onclick="selTagSingle(this,'ob-activity')">Intensa</span>
+          </div>
+        </div>
+      </div>
+      <div id="ob-step3" style="display:none;">
+        <div class="ob-hero">🤖</div>
+        <div class="ob-title">Sua meta foi definida!</div>
+        <div class="ob-sub">A IA analisou seu perfil e criou metas personalizadas.</div>
+        <div class="ai-goal-card">
+          <div class="ai-goal-title">Metas diárias recomendadas</div>
+          <div class="ai-goal-text" id="ob-ai-text">Analisando seu perfil...</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;">
+          <div class="mini-stat"><div class="val" id="ob-t-prot">—</div><div class="lbl">Proteína</div></div>
+          <div class="mini-stat"><div class="val" id="ob-t-carb">—</div><div class="lbl">Carbs</div></div>
+          <div class="mini-stat"><div class="val" id="ob-t-fat">—</div><div class="lbl">Gordura</div></div>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding-top:20px;">
+        <button class="big-btn" id="ob-btn" onclick="obNext()">Continuar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div class="status-bar"><span id="clock">9:41</span><span>●●●</span></div>
+    <div class="header">
+      <div class="header-title">Olá, <span id="home-name">você</span> 👋</div>
+      <div class="avatar av-green" id="home-avatar" onclick="goScreen('screen-profile')">?</div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('myday',this)">Meu Dia</button>
+      <button class="tab-btn" onclick="switchTab('feed',this)">Feed</button>
+      <button class="tab-btn" onclick="switchTab('duelo',this)">Duelo ⚔️</button>
+    </div>
+    <div class="scroll-area" id="tab-myday">
+      <div class="streak-card">
+        <div>
+          <div class="streak-num" id="streak-count">0</div>
+          <div class="streak-label">dias seguidos 🔥</div>
+          <div style="font-size:11px;opacity:.7;margin-top:4px;font-weight:700;" id="streak-msg">Registre sua primeira refeição!</div>
+        </div>
+        <div style="font-size:52px;">🔥</div>
+      </div>
+      <div class="macros-bar">
+        <div class="macros-title">Macros de hoje</div>
+        <div class="macro-row">
+          <div class="macro-pill mp-green"><div class="val" id="day-prot">0g</div><div class="lbl">Proteína</div></div>
+          <div class="macro-pill mp-amber"><div class="val" id="day-carb">0g</div><div class="lbl">Carbs</div></div>
+          <div class="macro-pill mp-coral"><div class="val" id="day-fat">0g</div><div class="lbl">Gordura</div></div>
+        </div>
+      </div>
+      <div class="section-label">Refeições de hoje</div>
+      <div id="my-meals-list"><div style="text-align:center;padding:24px;color:var(--text2);font-weight:600;font-size:14px;">Nenhuma refeição registrada hoje.<br>Bora começar! 💪</div></div>
+    </div>
+    <div class="scroll-area" id="tab-feed" style="display:none;">
+      <div id="feed-list"><div style="text-align:center;padding:32px;color:var(--text2);font-weight:600;font-size:14px;">O feed está vazio.<br>Registre uma refeição pra aparecer aqui! 🍽️</div></div>
+    </div>
+    <div class="scroll-area" id="tab-duelo" style="display:none;">
+      <div class="duel-card" id="duel-card">
+        <div style="font-size:13px;font-weight:800;opacity:.85;">DUELO DA SEMANA ⚔️</div>
+        <div class="duel-players">
+          <div class="duel-player">
+            <div class="duel-av" id="duel-av-me">?</div>
+            <div class="duel-name" id="duel-name-me">Você</div>
+            <div class="duel-pts" id="duel-pts-me">0</div>
+            <div style="font-size:10px;opacity:.7;font-weight:700;">pts</div>
+          </div>
+          <div style="font-size:18px;font-weight:900;opacity:.6;">VS</div>
+          <div class="duel-player">
+            <div class="duel-av" id="duel-av-partner">?</div>
+            <div class="duel-name" id="duel-name-partner">Dupla</div>
+            <div class="duel-pts" id="duel-pts-partner">0</div>
+            <div style="font-size:10px;opacity:.7;font-weight:700;">pts</div>
+          </div>
+        </div>
+        <div class="duel-bar-bg"><div class="duel-bar-fill" id="duel-bar" style="width:50%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;opacity:.75;font-weight:700;" id="duel-status-text">
+          <span>Semana em andamento</span><span>Reseta domingo</span>
+        </div>
+      </div>
+      <div class="section-label">Como ganhar pontos</div>
+      <div class="challenge-card"><div class="ch-icon">📸</div><div style="flex:1;"><div class="ch-title">Check-in alimentar</div><div class="ch-sub">+10 pts por refeição registrada</div></div></div>
+      <div class="challenge-card"><div class="ch-icon">🔥</div><div style="flex:1;"><div class="ch-title">Streak diária</div><div class="ch-sub">+5 pts por dia consecutivo</div></div></div>
+      <div class="challenge-card"><div class="ch-icon">💪</div><div style="flex:1;"><div class="ch-title">Bater meta de proteína</div><div class="ch-sub">+15 pts ao bater sua meta do dia</div></div></div>
+      <div class="challenge-card"><div class="ch-icon">❤️</div><div style="flex:1;"><div class="ch-title">Reagir ao feed da dupla</div><div class="ch-sub">+2 pts por reação dada</div></div></div>
+    </div>
+  </div>
+
+  <!-- ADD MEAL -->
+  <div class="screen" id="screen-add">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <div class="header">
+      <button onclick="goScreen('screen-home')" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);padding:4px;">←</button>
+      <div class="header-title">Nova Refeição</div>
+      <div style="width:32px;"></div>
+    </div>
+    <div class="scroll-area" style="padding-top:4px;">
+      <div style="padding:0 0 16px;">
+        <div class="section-label" style="padding:0 16px;">Refeições frequentes</div>
+        <div class="frequent-grid" style="padding:0 16px;" id="freq-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:16px;color:var(--text2);font-size:13px;font-weight:600;">Carregando...</div>
+        </div>
+      </div>
+      <div class="form-content">
+        <div class="photo-area" id="photo-area" onclick="document.getElementById('photo-input').click()">
+          <div style="font-size:32px;">📷</div>
+          <div>Toque para adicionar foto</div>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none;" onchange="handlePhoto(this)"/>
+        <div class="input-group"><label class="input-label">Nome da refeição</label><input class="app-input" id="meal-title" placeholder="Ex: Almoço, Café da manhã..."/></div>
+        <div class="input-group">
+          <label class="input-label">Macros (gramas)</label>
+          <div class="macro-inputs">
+            <div class="macro-input-box"><div style="font-size:10px;font-weight:800;color:var(--green-dark);margin-bottom:4px;">PROTEÍNA</div><input class="app-input" id="meal-prot" placeholder="0" type="number" min="0"/></div>
+            <div class="macro-input-box"><div style="font-size:10px;font-weight:800;color:var(--amber);margin-bottom:4px;">CARBS</div><input class="app-input" id="meal-carb" placeholder="0" type="number" min="0"/></div>
+            <div class="macro-input-box"><div style="font-size:10px;font-weight:800;color:var(--coral-dark);margin-bottom:4px;">GORDURA</div><input class="app-input" id="meal-fat" placeholder="0" type="number" min="0"/></div>
+          </div>
+        </div>
+        <div class="input-group"><label class="input-label">Notas (opcional)</label><input class="app-input" id="meal-notes" placeholder="Ex: pedi delivery, sem sal..."/></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <input type="checkbox" id="save-frequent" style="width:18px;height:18px;accent-color:var(--green);cursor:pointer;"/>
+          <label for="save-frequent" style="font-size:14px;font-weight:700;color:var(--text);cursor:pointer;">Salvar como refeição frequente</label>
+        </div>
+        <button class="big-btn" onclick="saveMeal()">Salvar Refeição ✓</button>
+        <button class="big-btn gray" onclick="goScreen('screen-home')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="screen" id="screen-profile">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <div class="header">
+      <button onclick="goScreen('screen-home')" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);padding:4px;">←</button>
+      <div class="header-title">Perfil</div>
+      <div style="width:32px;"></div>
+    </div>
+    <div class="scroll-area">
+      <div class="profile-section">
+        <div class="profile-header">
+          <div class="avatar av-green" style="width:54px;height:54px;font-size:18px;" id="prof-avatar">?</div>
+          <div>
+            <div class="profile-name" id="prof-name">—</div>
+            <div class="profile-sub" id="prof-email">—</div>
+            <div class="goal-chip" id="prof-goal">Meta: —</div>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val" id="stat-days">0</div><div class="lbl">Dias</div></div>
+          <div class="mini-stat"><div class="val" id="stat-meals">0</div><div class="lbl">Refeições</div></div>
+          <div class="mini-stat"><div class="val" id="stat-streak">0</div><div class="lbl">Streak</div></div>
+        </div>
+      </div>
+      <div class="ai-goal-card">
+        <div class="ai-goal-title">Suas metas definidas pela IA</div>
+        <div class="ai-goal-text" id="prof-ai-goal">—</div>
+      </div>
+      <div class="section-label">Buscar / Conectar dupla</div>
+      <div class="search-box">
+        <div style="font-size:14px;font-weight:800;color:var(--text);">Conecte com alguém</div>
+        <div style="font-size:12px;color:var(--text2);font-weight:600;margin-top:4px;">Compartilhe seu código ou busque pelo da outra pessoa:</div>
+        <div style="background:var(--green-light);color:var(--green-dark);border-radius:10px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;">Seu código</div>
+            <div style="font-size:18px;font-weight:900;letter-spacing:2px;" id="my-code">—</div>
+          </div>
+          <button onclick="copyCode()" style="border:none;background:var(--green);color:white;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;">Copiar</button>
+        </div>
+        <div class="search-row">
+          <input class="app-input" id="pair-code-input" placeholder="Código da sua dupla"/>
+          <button class="search-btn" onclick="connectPair()">Conectar</button>
+        </div>
+        <div id="pair-status" style="margin-top:10px;"></div>
+      </div>
+      <div class="section-label">Conquistas</div>
+      <div class="achievement-row" id="achievements-list">
+        <div class="badge">🔥 Streak iniciante</div>
+        <div class="badge">📸 Primeira refeição</div>
+        <div class="badge">💪 Meta de proteína</div>
+        <div class="badge">🤝 Dupla conectada</div>
+      </div>
+      <button class="big-btn" onclick="logout()" style="background:#fee2e2;color:#991b1b;margin-top:8px;">Sair da conta</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button class="nav-btn active" id="nav-home" onclick="goScreen('screen-home');setNav(this)">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-btn" id="nav-add" onclick="goScreen('screen-add');setNav(this)">
+      <span class="nav-icon" style="font-size:28px;line-height:1;">＋</span><span>Registrar</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="goScreen('screen-profile');setNav(this)">
+      <span class="nav-icon">👤</span><span>Perfil</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, orderBy, onSnapshot, getDocs, increment, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDY68e4QO6C7aBIGYdIuAohD4BH7kTxiCA",
+  authDomain: "nutriduo-a214b.firebaseapp.com",
+  projectId: "nutriduo-a214b",
+  storageBucket: "nutriduo-a214b.firebasestorage.app",
+  messagingSenderId: "881079713794",
+  appId: "1:881079713794:web:97f0ce4936839eabd5271b"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let userData = null;
+let partnerData = null;
+let photoBase64 = null;
+let feedUnsub = null;
+
+window.loginGoogle = async () => {
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  } catch(e) { showToast('Erro ao entrar. Tente novamente.'); }
+};
+
+window.logout = async () => {
+  if(feedUnsub) feedUnsub();
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  showLoading(true);
+  if (user) {
+    currentUser = user;
+    const userRef = doc(db, 'users', user.uid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
+      showLoading(false);
+      goScreen('screen-onboard');
+      document.getElementById('bottom-nav').style.display = 'none';
+    } else {
+      userData = snap.data();
+      await loadApp();
+      showLoading(false);
+    }
+  } else {
+    currentUser = null;
+    userData = null;
+    showLoading(false);
+    goScreen('screen-login');
+    document.getElementById('bottom-nav').style.display = 'none';
+  }
+});
+
+async function loadApp() {
+  updateClock();
+  setInterval(updateClock, 30000);
+  const u = userData;
+  document.getElementById('home-name').textContent = u.displayName || 'você';
+  document.getElementById('home-avatar').textContent = (u.displayName||'?').slice(0,2).toUpperCase();
+  document.getElementById('prof-avatar').textContent = (u.displayName||'?').slice(0,2).toUpperCase();
+  document.getElementById('prof-name').textContent = u.displayName || '—';
+  document.getElementById('prof-email').textContent = currentUser.email || '—';
+  document.getElementById('my-code').textContent = currentUser.uid.slice(0,8).toUpperCase();
+  document.getElementById('prof-goal').textContent = 'Meta: ' + (u.goal || 'Comer melhor');
+  const aiGoal = u.aiGoal || 'Proteína: ' + (u.targetProt||'—') + 'g · Carbs: ' + (u.targetCarb||'—') + 'g · Gordura: ' + (u.targetFat||'—') + 'g';
+  document.getElementById('prof-ai-goal').textContent = aiGoal;
+  document.getElementById('streak-count').textContent = u.streak || 0;
+  document.getElementById('stat-streak').textContent = u.streak || 0;
+  document.getElementById('stat-meals').textContent = u.totalMeals || 0;
+  document.getElementById('duel-av-me').textContent = (u.displayName||'?').slice(0,2).toUpperCase();
+  document.getElementById('duel-name-me').textContent = u.displayName || 'Você';
+  document.getElementById('duel-pts-me').textContent = u.weekPoints || 0;
+  if(u.partnerId) {
+    const pSnap = await getDoc(doc(db, 'users', u.partnerId));
+    if(pSnap.exists()) {
+      partnerData = pSnap.data();
+      document.getElementById('duel-av-partner').textContent = (partnerData.displayName||'?').slice(0,2).toUpperCase();
+      document.getElementById('duel-name-partner').textContent = partnerData.displayName || 'Dupla';
+      document.getElementById('duel-pts-partner').textContent = partnerData.weekPoints || 0;
+      updateDuelBar(u.weekPoints||0, partnerData.weekPoints||0);
+      document.getElementById('pair-status').innerHTML = `<div class="pair-found"><div class="avatar av-coral" style="width:36px;height:36px;font-size:12px;flex-shrink:0;">${(partnerData.displayName||'?').slice(0,2).toUpperCase()}</div><div><div class="pair-found-name">${partnerData.displayName}</div><div class="pair-found-sub">Dupla conectada ✓</div></div></div>`;
+    }
+  }
+  loadTodayMeals();
+  loadFeed();
+  loadFrequentMeals();
+  goScreen('screen-home');
+  document.getElementById('bottom-nav').style.display = 'flex';
+}
+
+function updateDuelBar(myPts, partnerPts) {
+  const total = myPts + partnerPts;
+  const pct = total === 0 ? 50 : Math.round((myPts/total)*100);
+  document.getElementById('duel-bar').style.width = pct + '%';
+  const statusEl = document.getElementById('duel-status-text');
+  if(myPts > partnerPts) statusEl.children[0].textContent = 'Você está na frente! 🎉';
+  else if(partnerPts > myPts) statusEl.children[0].textContent = partnerData ? partnerData.displayName + ' está na frente!' : 'Dupla na frente!';
+  else statusEl.children[0].textContent = 'Empate!';
+}
+
+async function loadTodayMeals() {
+  const today = new Date().toISOString().slice(0,10);
+  const q = query(collection(db,'meals'), where('userId','==',currentUser.uid), where('date','==',today), orderBy('createdAt','asc'));
+  onSnapshot(q, (snap) => {
+    let prot=0,carb=0,fat=0;
+    const meals = [];
+    snap.forEach(d => { const m=d.data(); m.id=d.id; meals.push(m); prot+=m.prot||0; carb+=m.carb||0; fat+=m.fat||0; });
+    document.getElementById('day-prot').textContent = prot+'g';
+    document.getElementById('day-carb').textContent = carb+'g';
+    document.getElementById('day-fat').textContent = fat+'g';
+    document.getElementById('stat-days').textContent = userData?.streak||0;
+    const container = document.getElementById('my-meals-list');
+    if(!meals.length){ container.innerHTML='<div style="text-align:center;padding:24px;color:var(--text2);font-weight:600;font-size:14px;">Nenhuma refeição hoje.<br>Bora começar! 💪</div>'; return; }
+    container.innerHTML = meals.map(m => mealCardHTML(m,false)).join('');
+  });
+}
+
+async function loadFeed() {
+  if(feedUnsub) feedUnsub();
+  const uids = [currentUser.uid];
+  if(userData && userData.partnerId) uids.push(userData.partnerId);
+  const q = query(collection(db,'meals'), where('userId','in',uids), orderBy('createdAt','desc'), limit(30));
+  feedUnsub = onSnapshot(q, async (snap) => {
+    const meals = [];
+    snap.forEach(d => { const m=d.data(); m.id=d.id; meals.push(m); });
+    const container = document.getElementById('feed-list');
+    if(!meals.length){ container.innerHTML='<div style="text-align:center;padding:32px;color:var(--text2);font-weight:600;font-size:14px;">Feed vazio.<br>Registre uma refeição! 🍽️</div>'; return; }
+    const me = userData?.displayName||'Você';
+    const pName = partnerData?.displayName||'Dupla';
+    container.innerHTML = meals.map(m => feedCardHTML(m, m.userId===currentUser.uid ? me : pName, m.userId===currentUser.uid)).join('');
+    attachReactionListeners();
+    attachCommentListeners();
+  });
+}
+
+function mealCardHTML(m, isFeed) {
+  const imgHtml = m.photo ? `<img src="${m.photo}" style="width:100%;height:150px;object-fit:cover;"/>` : `<div class="meal-img">${mealEmoji(m.title)}</div>`;
+  return `<div class="card">
+    ${imgHtml}
+    <div class="card-body">
+      <div class="meal-meta"><div class="meal-name">${m.title||'Refeição'}</div><div class="meal-time">${m.time||''}</div></div>
+      <div class="meal-macros">
+        <span class="macro-tag mt-p">P: ${m.prot||0}g</span>
+        <span class="macro-tag mt-c">C: ${m.carb||0}g</span>
+        <span class="macro-tag mt-f">G: ${m.fat||0}g</span>
+      </div>
+      ${m.aiTip ? `<div class="ai-bubble">${m.aiTip}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function feedCardHTML(m, userName, isMe) {
+  const initials = userName.slice(0,2).toUpperCase();
+  const avatarClass = isMe ? 'av-green' : 'av-coral';
+  const imgHtml = m.photo ? `<img src="${m.photo}" style="width:100%;height:180px;object-fit:cover;"/>` : `<div class="meal-img" style="height:180px;">${mealEmoji(m.title)}</div>`;
+  const likes = m.likes || 0;
+  const fires = m.fires || 0;
+  const claps = m.claps || 0;
+  const comments = m.comments || [];
+  const commentsHtml = comments.map(c=>`<div class="comment-item"><span class="comment-author">${c.author}: </span>${c.text}</div>`).join('');
+  return `<div class="card" data-id="${m.id}">
+    <div class="feed-header">
+      <div class="avatar ${avatarClass}" style="width:38px;height:38px;font-size:13px;">${initials}</div>
+      <div><div class="feed-user">${userName}</div><div class="feed-time-label">${timeAgo(m.createdAt)}</div></div>
+    </div>
+    ${imgHtml}
+    <div class="feed-footer">
+      <div class="meal-name" style="font-size:14px;">${m.title||'Refeição'}</div>
+      <div class="meal-macros" style="margin-top:6px;">
+        <span class="macro-tag mt-p">P: ${m.prot||0}g</span>
+        <span class="macro-tag mt-c">C: ${m.carb||0}g</span>
+        <span class="macro-tag mt-f">G: ${m.fat||0}g</span>
+      </div>
+      ${m.aiTip ? `<div class="ai-bubble">${m.aiTip}</div>` : ''}
+      <div class="reactions">
+        <button class="react-btn" data-meal="${m.id}" data-type="likes">❤️ ${likes}</button>
+        <button class="react-btn" data-meal="${m.id}" data-type="fires">🔥 ${fires}</button>
+        <button class="react-btn" data-meal="${m.id}" data-type="claps">👏 ${claps}</button>
+      </div>
+    </div>
+    ${commentsHtml ? `<div style="border-top:0.5px solid var(--border);">${commentsHtml}</div>` : ''}
+    <div class="comment-area">
+      <input class="comment-input" placeholder="Comentar..." data-meal="${m.id}"/>
+      <button class="comment-send" data-meal="${m.id}">→</button>
+    </div>
+  </div>`;
+}
+
+function attachReactionListeners() {
+  document.querySelectorAll('.react-btn[data-meal]').forEach(btn => {
+    btn.onclick = async () => {
+      const mealId = btn.dataset.meal;
+      const type = btn.dataset.type;
+      const mealRef = doc(db,'meals',mealId);
+      await updateDoc(mealRef, {[type]: increment(1)});
+      await addPoints(2);
+    };
+  });
+}
+
+function attachCommentListeners() {
+  document.querySelectorAll('.comment-send[data-meal]').forEach(btn => {
+    btn.onclick = async () => {
+      const mealId = btn.dataset.meal;
+      const input = document.querySelector(`.comment-input[data-meal="${mealId}"]`);
+      const text = input.value.trim();
+      if(!text) return;
+      const mealRef = doc(db,'meals',mealId);
+      const snap = await getDoc(mealRef);
+      const existing = snap.data().comments || [];
+      existing.push({author: userData?.displayName||'Você', text});
+      await updateDoc(mealRef, {comments: existing});
+      input.value = '';
+    };
+  });
+}
+
+async function loadFrequentMeals() {
+  const q = query(collection(db,'frequentMeals'), where('userId','==',currentUser.uid));
+  const snap = await getDocs(q);
+  const grid = document.getElementById('freq-grid');
+  const meals = [];
+  snap.forEach(d => { const m=d.data(); m.id=d.id; meals.push(m); });
+  if(!meals.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--text2);font-size:13px;font-weight:600;">Nenhuma refeição frequente ainda.<br>Salve uma ao registrar!</div>`;
+    return;
+  }
+  grid.innerHTML = meals.map(m => `<div class="freq-card" onclick="fillFreq('${m.title}',${m.prot},${m.carb},${m.fat})">
+    <div class="freq-icon">${mealEmoji(m.title)}</div>
+    <div class="freq-name">${m.title}</div>
+    <div class="freq-macros-small">P:${m.prot}g C:${m.carb}g G:${m.fat}g</div>
+  </div>`).join('');
+}
+
+window.fillFreq = (title, prot, carb, fat) => {
+  document.getElementById('meal-title').value = title;
+  document.getElementById('meal-prot').value = prot;
+  document.getElementById('meal-carb').value = carb;
+  document.getElementById('meal-fat').value = fat;
+  showToast('Campos preenchidos! Edite se quiser ✏️');
+};
+
+window.handlePhoto = (input) => {
+  const file = input.files[0];
+  if(!file) return;
+  if(file.size > 2*1024*1024) { showToast('Foto muito grande. Use uma menor!'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    photoBase64 = e.target.result;
+    const area = document.getElementById('photo-area');
+    area.innerHTML = `<img src="${photoBase64}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;"/>`;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.saveMeal = async () => {
+  const title = document.getElementById('meal-title').value.trim();
+  if(!title){ showToast('Coloca um nome na refeição!'); return; }
+  const prot = parseInt(document.getElementById('meal-prot').value)||0;
+  const carb = parseInt(document.getElementById('meal-carb').value)||0;
+  const fat = parseInt(document.getElementById('meal-fat').value)||0;
+  const notes = document.getElementById('meal-notes').value.trim();
+  const saveFreq = document.getElementById('save-frequent').checked;
+  showLoading(true);
+  try {
+    const aiTip = await getAITip(title, prot, carb, fat, userData);
+    const now = new Date();
+    const mealData = {
+      userId: currentUser.uid,
+      title, prot, carb, fat, notes,
+      photo: photoBase64 || null,
+      aiTip,
+      date: now.toISOString().slice(0,10),
+      time: now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+      createdAt: serverTimestamp(),
+      likes:0, fires:0, claps:0, comments:[]
+    };
+    await addDoc(collection(db,'meals'), mealData);
+    if(saveFreq) {
+      await addDoc(collection(db,'frequentMeals'), {userId:currentUser.uid,title,prot,carb,fat});
+    }
+    await updateDoc(doc(db,'users',currentUser.uid), {totalMeals: increment(1)});
+    await addPoints(10);
+    await updateStreak();
+    photoBase64 = null;
+    document.getElementById('photo-area').innerHTML = '<div style="font-size:32px;">📷</div><div>Toque para adicionar foto</div>';
+    document.getElementById('meal-title').value='';
+    document.getElementById('meal-prot').value='';
+    document.getElementById('meal-carb').value='';
+    document.getElementById('meal-fat').value='';
+    document.getElementById('meal-notes').value='';
+    document.getElementById('save-frequent').checked=false;
+    showLoading(false);
+    showToast('Refeição salva! +10 pts ✅');
+    goScreen('screen-home');
+    switchTab('myday', document.querySelector('.tab-btn'));
+  } catch(e) {
+    showLoading(false);
+    showToast('Erro ao salvar. Tente novamente.');
+    console.error(e);
+  }
+};
+
+async function getAITip(title, prot, carb, fat, user) {
+  try {
+    const targetProt = user?.targetProt || 100;
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:120,
+        messages:[{role:'user',content:`Você é um coach de nutrição amigável, casual e não-julgamental. O usuário acabou de registrar:
+- Refeição: "${title}"
+- Proteína: ${prot}g, Carbs: ${carb}g, Gordura: ${fat}g
+- Meta de proteína diária: ${targetProt}g
+
+Dê um feedback CURTO (máximo 1-2 frases), casual, em português brasileiro, sem julgamento, com tom de amigo. Use emoji. Foque em algo positivo ou uma sugestão leve. NUNCA seja clínico ou técnico.`}]
+      })
+    });
+    const data = await resp.json();
+    return data.content?.[0]?.text || ''; 
+  } catch(e) { return ''; }
+}
+
+async function addPoints(pts) {
+  await updateDoc(doc(db,'users',currentUser.uid), {weekPoints: increment(pts)});
+  userData.weekPoints = (userData.weekPoints||0) + pts;
+  document.getElementById('duel-pts-me').textContent = userData.weekPoints;
+  if(partnerData) updateDuelBar(userData.weekPoints, partnerData.weekPoints||0);
+}
+
+async function updateStreak() {
+  const today = new Date().toISOString().slice(0,10);
+  const lastLog = userData?.lastLogDate;
+  if(lastLog === today) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr = yesterday.toISOString().slice(0,10);
+  const newStreak = lastLog === yStr ? (userData.streak||0)+1 : 1;
+  await updateDoc(doc(db,'users',currentUser.uid), {streak: newStreak, lastLogDate: today});
+  userData.streak = newStreak;
+  userData.lastLogDate = today;
+  document.getElementById('streak-count').textContent = newStreak;
+  document.getElementById('stat-streak').textContent = newStreak;
+  if(newStreak > 1) await addPoints(5);
+}
+
+let obStep = 1;
+window.obNext = async () => {
+  if(obStep===1) {
+    const name = document.getElementById('ob-name').value.trim();
+    if(!name){ showToast('Coloca seu apelido!'); return; }
+    document.getElementById('ob-step1').style.display='none';
+    document.getElementById('ob-step2').style.display='block';
+    document.getElementById('d1').classList.remove('active');
+    document.getElementById('d2').classList.add('active');
+    obStep=2;
+  } else if(obStep===2) {
+    document.getElementById('ob-step2').style.display='none';
+    document.getElementById('ob-step3').style.display='block';
+    document.getElementById('d2').classList.remove('active');
+    document.getElementById('d3').classList.add('active');
+    document.getElementById('ob-btn').textContent='Começar agora! 🚀';
+    obStep=3;
+    await generateAIGoal();
+  } else if(obStep===3) {
+    await saveProfile();
+  }
+};
+
+async function generateAIGoal() {
+  const name = document.getElementById('ob-name').value||'';
+  const age = document.getElementById('ob-age').value||'25';
+  const peso = document.getElementById('ob-peso').value||'65';
+  const altura = document.getElementById('ob-altura').value||'165';
+  const goals = Array.from(document.querySelectorAll('#ob-goals .tag-opt.sel')).map(t=>t.textContent).join(', ')||'comer melhor';
+  const activity = document.querySelector('#ob-activity .tag-opt.sel')?.textContent||'moderada';
+  document.getElementById('ob-ai-text').textContent='A IA está analisando seu perfil...';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        messages:[{role:'user',content:`Defina metas simples de macronutrientes para:
+- Nome: ${name}, Idade: ${age}, Peso: ${peso}kg, Altura: ${altura}cm
+- Objetivos: ${goals}
+- Atividade: ${activity}
+Retorne SOMENTE JSON sem markdown:
+{"proteina":120,"carbs":200,"gordura":65,"mensagem":"mensagem motivacional curta e casual em pt-br, máximo 2 frases"}`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content[0].text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+    window._obGoals = parsed;
+    document.getElementById('ob-ai-text').textContent=parsed.mensagem;
+    document.getElementById('ob-t-prot').textContent=parsed.proteina+'g';
+    document.getElementById('ob-t-carb').textContent=parsed.carbs+'g';
+    document.getElementById('ob-t-fat').textContent=parsed.gordura+'g';
+  } catch(e) {
+    window._obGoals = {proteina:100,carbs:200,gordura:60,mensagem:'Bora construir hábitos melhores juntos! Você consegue 💪'};
+    document.getElementById('ob-ai-text').textContent=window._obGoals.mensagem;
+    document.getElementById('ob-t-prot').textContent='100g';
+    document.getElementById('ob-t-carb').textContent='200g';
+    document.getElementById('ob-t-fat').textContent='60g';
+  }
+}
+
+async function saveProfile() {
+  showLoading(true);
+  const name = document.getElementById('ob-name').value.trim();
+  const g = window._obGoals || {proteina:100,carbs:200,gordura:60,mensagem:'Bora!'};
+  const goals = Array.from(document.querySelectorAll('#ob-goals .tag-opt.sel')).map(t=>t.textContent).join(', ')||'Comer melhor';
+  const profileData = {
+    displayName: name,
+    email: currentUser.email,
+    targetProt: g.proteina,
+    targetCarb: g.carbs,
+    targetFat: g.gordura,
+    aiGoal: `Proteína: ${g.proteina}g/dia · Carbs: ${g.carbs}g/dia · Gordura: ${g.gordura}g/dia — ${g.mensagem}`,
+    goal: goals,
+    streak:0, weekPoints:0, totalMeals:0,
+    createdAt: serverTimestamp()
+  };
+  await setDoc(doc(db,'users',currentUser.uid), profileData);
+  userData = profileData;
+  await loadApp();
+  showLoading(false);
+}
+
+window.connectPair = async () => {
+  const code = document.getElementById('pair-code-input').value.trim().toUpperCase();
+  if(!code || code.length < 6){ showToast('Digite o código completo da sua dupla.'); return; }
+  showLoading(true);
+  const q = query(collection(db,'users'));
+  const snap = await getDocs(q);
+  let foundId = null, foundData = null;
+  snap.forEach(d => { if(d.id.slice(0,8).toUpperCase()===code){ foundId=d.id; foundData=d.data(); }});
+  if(!foundId){ showLoading(false); showToast('Código não encontrado. Verifique!'); return; }
+  if(foundId===currentUser.uid){ showLoading(false); showToast('Esse é o seu próprio código! 😅'); return; }
+  await updateDoc(doc(db,'users',currentUser.uid),{partnerId:foundId});
+  await updateDoc(doc(db,'users',foundId),{partnerId:currentUser.uid});
+  userData.partnerId = foundId;
+  partnerData = foundData;
+  showLoading(false);
+  showToast(`Dupla conectada com ${foundData.displayName}! 🎉`);
+  document.getElementById('pair-status').innerHTML=`<div class="pair-found"><div class="avatar av-coral" style="width:36px;height:36px;font-size:12px;flex-shrink:0;">${(foundData.displayName||'?').slice(0,2).toUpperCase()}</div><div><div class="pair-found-name">${foundData.displayName}</div><div class="pair-found-sub">Dupla conectada ✓</div></div></div>`;
+  loadFeed();
+};
+
+window.copyCode = () => {
+  const code = currentUser.uid.slice(0,8).toUpperCase();
+  navigator.clipboard?.writeText(code).then(()=>showToast('Código copiado! '+code));
+};
+
+function timeAgo(ts) {
+  if(!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const diff = Math.floor((Date.now()-d)/1000);
+  if(diff<60) return 'agora mesmo';
+  if(diff<3600) return `há ${Math.floor(diff/60)} min`;
+  if(diff<86400) return `há ${Math.floor(diff/3600)}h`;
+  return `há ${Math.floor(diff/86400)} dias`;
+}
+
+function mealEmoji(title) {
+  if(!title) return '🍽️';
+  const t = title.toLowerCase();
+  if(t.includes('café')||t.includes('manha')) return '🥣';
+  if(t.includes('almo')) return '🍗';
+  if(t.includes('janta')) return '🍽️';
+  if(t.includes('lanche')) return '🍌';
+  if(t.includes('whey')||t.includes('shake')) return '🥤';
+  if(t.includes('fruta')) return '🍎';
+  if(t.includes('salada')) return '🥗';
+  if(t.includes('pizza')) return '🍕';
+  return '🍽️';
+}
+
+window.selTag = (el) => el.classList.toggle('sel');
+window.selTagSingle = (el, group) => {
+  document.querySelectorAll(`#${group} .tag-opt`).forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+};
+
+window.switchTab = (tab, btn) => {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['myday','feed','duelo'].forEach(t => {
+    const el = document.getElementById('tab-'+t);
+    if(el) el.style.display = t===tab?'block':'none';
+  });
+  if(tab==='feed') loadFeed();
+  if(tab==='duelo' && userData?.partnerId) loadFeed();
+};
+
+window.setNav = (btn) => {
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+window.goScreen = (id) => {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const nav = document.getElementById('bottom-nav');
+  nav.style.display = ['screen-home','screen-add','screen-profile'].includes(id) ? 'flex' : 'none';
+  if(id==='screen-add') loadFrequentMeals();
+};
+
+function showLoading(show) {
+  document.getElementById('loading').style.display = show ? 'flex' : 'none';
+}
+
+window.showToast = (msg) => {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+};
+
+function updateClock() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const el = document.getElementById('clock');
+  if(el) el.textContent=t;
+}
+</script>
+</body>
+</html>
